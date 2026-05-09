@@ -1,0 +1,663 @@
+import React, { useState, useEffect } from 'react';
+import { BookOpen, CheckCircle, XCircle, ChevronRight, RotateCcw, AlertCircle, FileText, Check } from 'lucide-react';
+
+const QUESTION_BANK = [
+  {
+    id: 1,
+    question: "Tệ nạn xã hội là những hành vi như thế nào?",
+    options: [
+      "A. Chưa phù hợp nhưng không gây hại.",
+      "B. Là sở thích cá nhân của mỗi người.",
+      "C. Sai lệch chuẩn mực xã hội, gây hậu quả xấu.",
+      "D. Là hoạt động giải trí bình thường."
+    ],
+    correctAnswer: 2
+  },
+  {
+    id: 2,
+    question: "Vì sao học sinh cần kiên quyết từ chối khi bị rủ rê tham gia tệ nạn xã hội?",
+    options: [
+      "A. Vì sẽ bị thầy cô nhắc nhở.",
+      "B. Vì sẽ không còn thời gian vui chơi.",
+      "C. Vì có thể bị lôi kéo, dẫn đến hậu quả lâu dài cho bản thân.",
+      "D. Vì bạn bè sẽ không thích."
+    ],
+    correctAnswer: 2
+  },
+  {
+    id: 3,
+    question: "Tệ nạn xã hội ảnh hưởng như thế nào đến cá nhân?",
+    options: [
+      "A. Chỉ ảnh hưởng đến thời gian sinh hoạt.",
+      "B. Gây hại cho sức khỏe và làm tha hóa nhân cách.",
+      "C. Không ảnh hưởng nhiều nếu biết dừng lại.",
+      "D. Chỉ ảnh hưởng đến người lớn."
+    ],
+    correctAnswer: 1
+  },
+  {
+    id: 4,
+    question: "K thấy một nhóm bạn rủ nhau chơi cá cược qua mạng sau giờ học. Nếu là K, em nên làm gì?",
+    options: [
+      "A. Không tham gia nhưng cũng không can thiệp.",
+      "B. Từ chối tham gia, khuyên bạn dừng lại và báo cho người lớn khi cần.",
+      "C. Tham gia thử một lần cho biết.",
+      "D. Đứng xem để giải trí."
+    ],
+    correctAnswer: 1
+  },
+  {
+    id: 5,
+    question: "Biểu hiện của bạo lực học đường thể hiện ở hành vi nào dưới đây?",
+    options: [
+      "A. Đánh đập con cái thậm tệ.",
+      "B. Xúc phạm danh dự của bạn cùng lớp.",
+      "C. Phê bình học sinh trên lớp.",
+      "D. Phân biệt đối xử giữa các con."
+    ],
+    correctAnswer: 1
+  },
+  {
+    id: 6,
+    question: "Biểu hiện nào sau đây KHÔNG phải là bạo lực học đường?",
+    options: [
+      "A. Quan tâm, giúp đỡ.",
+      "B. Hành hạ.",
+      "C. Đánh đập.",
+      "D. Xúc phạm danh dự."
+    ],
+    correctAnswer: 0
+  },
+  {
+    id: 7,
+    question: "Hành vi nào dưới đây là bạo lực học đường về thể chất?",
+    options: [
+      "A. Cố ý xô ngã, đánh bạn.",
+      "B. Trêu chọc bạn nhiều lần.",
+      "C. Tranh giành đồ dùng học tập.",
+      "D. Giúp bạn khi gặp khó khăn."
+    ],
+    correctAnswer: 0
+  },
+  {
+    id: 8,
+    question: "Đâu KHÔNG PHẢI là ý nghĩa của việc quản lí tiền hiệu quả?",
+    options: [
+      "A. Chủ động tiền bạc để thực hiện các dự định tương lai.",
+      "B. Để phòng trường hợp bất trắc xảy ra.",
+      "C. Có thể giúp đỡ người khác khi gặp khó khăn.",
+      "D. Giúp con người có một cơ thể khỏe mạnh."
+    ],
+    correctAnswer: 3
+  },
+  {
+    id: 9,
+    question: "Đối tượng nào có thể là nạn nhân của bạo lực học đường?",
+    options: [
+      "A. Chỉ những học sinh yếu.",
+      "B. Chỉ những học sinh vi phạm nội quy.",
+      "C. Bất kì học sinh nào trong trường.",
+      "D. Chỉ những học sinh không có bạn bè."
+    ],
+    correctAnswer: 2
+  },
+  {
+    id: 10,
+    question: "Một trong những nguyên tắc quản lý tiền có hiệu quả là:",
+    options: [
+      "A. Chi tiêu hợp lí thường xuyên.",
+      "B. Chi tiêu hợp lí, tiết kiệm thường xuyên và tăng nguồn thu.",
+      "C. Chi tiêu hợp lí và tăng nguồn thu nhập.",
+      "D. Tiết kiệm thường xuyên và tăng nguồn thu."
+    ],
+    correctAnswer: 1
+  },
+  {
+    id: 11,
+    question: "Hiện tượng xã hội bao gồm những hành vi sai lệch chuẩn mực xã hội, vi phạm đạo đức và pháp luật, gây hậu quả nghiêm trọng về mọi mặt đối với đời sống xã hội là nội dung của khái niệm nào sau đây?",
+    options: [
+      "A. Vi phạm pháp luật.",
+      "B. Vi phạm đạo đức.",
+      "C. Vi phạm quy chế.",
+      "D. Tệ nạn xã hội."
+    ],
+    correctAnswer: 3
+  },
+  {
+    id: 12,
+    question: "Tiết kiệm tiền là gì?",
+    options: [
+      "A. Giữ lại một phần tiền để dùng khi cần.",
+      "B. Không tiêu tiền vào việc gì.",
+      "C. Chỉ dùng tiền khi thật giàu.",
+      "D. Tiêu tiền thoải mái."
+    ],
+    correctAnswer: 0
+  },
+  {
+    id: 13,
+    question: "Quản lí tiền hiệu quả là gì?",
+    options: [
+      "A. Sử dụng tiền theo sở thích cá nhân.",
+      "B. Chi tiêu tiền khi thật cần thiết.",
+      "C. Biết sử dụng tiền một cách hợp lí.",
+      "D. Không bao giờ tiêu tiền."
+    ],
+    correctAnswer: 2
+  },
+  {
+    id: 14,
+    question: "Phương án nào sau đây KHÔNG PHẢI là biện pháp phòng chống tệ nạn xã hội?",
+    options: [
+      "A. Sống giản dị, lành mạnh.",
+      "B. Chú trọng làm ăn kinh tế hơn giáo dục con cái.",
+      "C. Bản thân nhận thức được tác hại của tệ nạn xã hội.",
+      "D. Đẩy mạnh tuyên truyền phòng chống tệ nạn xã hội."
+    ],
+    correctAnswer: 1
+  },
+  {
+    id: 15,
+    question: "Em sẽ làm gì nếu biết về một hành vi có liên quan đến tệ nạn xã hội ở khu dân cư, ở trường hoặc ở lớp?",
+    options: [
+      "A. Làm ngơ, coi như không biết.",
+      "B. Tham gia cùng những hoạt động.",
+      "C. Phản ánh cho bố mẹ, thầy cô hoặc báo công an.",
+      "D. Bao che, không tố giác những hành vi đó."
+    ],
+    correctAnswer: 2
+  },
+  {
+    id: 16,
+    question: "Trong một lần đi dạo trên đường, bạn A bị một đối tượng lạ mặt rủ hút ma túy. Bạn liền đồng ý với suy nghĩ rất đơn giản: \"Mình cứ thử một lần cho biết chắc cũng không sao!\". Nguyên nhân nào khiến bạn A sa vào tệ nạn xã hội?",
+    options: [
+      "A. Thiếu kiến thức, thiếu kĩ năng sống.",
+      "B. Ham chơi, thích hưởng thụ.",
+      "C. Do ảnh hưởng của môi trường xã hội tiêu cực.",
+      "D. Do thiếu sự quan tâm, chăm sóc của bố mẹ."
+    ],
+    correctAnswer: 0
+  },
+  {
+    id: 17,
+    question: "Trên mạng xã hội, một số bạn trong lớp lập nhóm nói xấu và chế giễu bạn C. Nếu em là thành viên trong nhóm đó, em nên làm gì?",
+    options: [
+      "A. Rời khỏi nhóm và khuyên các bạn dừng hành vi, đồng thời báo cho người lớn khi cần.",
+      "B. Không tham gia bình luận nhưng vẫn ở lại nhóm.",
+      "C. Xem cho biết nhưng không chia sẻ với ai.",
+      "D. Tham gia bình luận theo để hòa đồng với các bạn."
+    ],
+    correctAnswer: 0
+  },
+  {
+    id: 18,
+    question: "Hành vi nào sau đây KHÔNG PHẢI là biểu hiện của tệ nạn xã hội?",
+    options: [
+      "A. Khai thác quá mức tài nguyên thiên nhiên.",
+      "B. Tàng trữ và sử dụng trái phép chất ma túy.",
+      "C. Tổ chức hoạt động và môi giới mại dâm.",
+      "D. Tổ chức cá độ bóng đá; đánh bài ăn tiền."
+    ],
+    correctAnswer: 0
+  },
+  {
+    id: 19,
+    question: "Vì sao cần cân nhắc trước khi mua một món đồ?",
+    options: [
+      "A. Để mua được nhiều món đồ hơn.",
+      "B. Để đảm bảo phù hợp nhu cầu và khả năng tài chính.",
+      "C. Để không cần tiêu tiền nữa.",
+      "D. Vì mua sắm thường là không cần thiết."
+    ],
+    correctAnswer: 1
+  },
+  {
+    id: 20,
+    question: "Nguyên tắc nào thể hiện việc quản lí tiền hiệu quả?",
+    options: [
+      "A. Chỉ chi tiêu khi thấy thích là mua.",
+      "B. Lập kế hoạch chi tiêu trước khi sử dụng tiền.",
+      "C. Chi tiêu hết tiền rồi mới nghĩ đến tiết kiệm.",
+      "D. Ghi nhớ đại khái các khoản đã chi."
+    ],
+    correctAnswer: 1
+  },
+  {
+    id: 21,
+    question: "Để phòng, chống tệ nạn xã hội, học sinh cần có trách nhiệm như thế nào?",
+    options: [
+      "A. Rèn luyện đạo đức, sống giản dị, lành mạnh.",
+      "B. Tích cực học tập.",
+      "C. Chăm chỉ lao động.",
+      "D. Lễ phép với người lớn tuổi."
+    ],
+    correctAnswer: 0
+  },
+  {
+    id: 22,
+    question: "Pháp luật Việt Nam nghiêm cấm thực hiện hành vi nào sau đây?",
+    options: [
+      "A. Tự do lựa chọn ngành nghề, nơi làm việc.",
+      "B. Tổ chức khám bệnh và tiêm phòng cho trẻ em.",
+      "C. Tổ chức cho người khác tham gia đánh bạc.",
+      "D. Tổ chức các chương trình giải trí lành mạnh cho trẻ em."
+    ],
+    correctAnswer: 2
+  },
+  {
+    id: 23,
+    question: "Vì sao học sinh cần tránh vay mượn tiền để chi tiêu cá nhân không cần thiết?",
+    options: [
+      "A. Vì vay tiền luôn là hành vi sai trái.",
+      "B. Vì dễ hình thành thói quen tiêu xài thiếu kiểm soát.",
+      "C. Vì không bao giờ được sử dụng tiền của người khác.",
+      "D. Vì vay tiền giúp quản lí tiền tốt hơn."
+    ],
+    correctAnswer: 1
+  },
+  {
+    id: 24,
+    question: "Hành vi nào sau đây là bạo lực tinh thần trong môi trường học đường?",
+    options: [
+      "A. Thường xuyên chế giễu, xúc phạm danh dự và tung tin đồn sai sự thật về bạn.",
+      "B. Không chơi cùng một bạn trong lớp.",
+      "C. Góp ý thẳng thắn khi bạn mắc lỗi trước tập thể.",
+      "D. Trêu chọc bạn cho vui nhưng không có ý xúc phạm."
+    ],
+    correctAnswer: 0
+  },
+  {
+    id: 25,
+    question: "Hành vi nào sau đây là biểu hiện của bạo lực học đường?",
+    options: [
+      "A. Góp ý cho bạn khi bạn mắc lỗi.",
+      "B. Nhắc nhở bạn giữ trật tự trong lớp.",
+      "C. Xô đẩy, đánh bạn khi mâu thuẫn.",
+      "D. Giúp bạn học tập khi gặp khó khăn."
+    ],
+    correctAnswer: 2
+  },
+  {
+    id: 26,
+    question: "Nhân vật nào sau đây KHÔNG VI PHẠM pháp luật về phòng, chống tệ nạn xã hội?",
+    options: [
+      "A. Bà Y tung tin mình được \"Thánh cho ăn lộc\" để lừa gạt mọi người.",
+      "B. Chị K mở dịch vụ Karaoke trá hình để tổ chức hoạt động mại dâm.",
+      "C. Ông S lén lút trồng cây cần sa trong vườn nhà mình để bán kiếm lời.",
+      "D. Phát hiện anh P tổ chức đánh bạc, chị M đã báo cho lực lượng công an."
+    ],
+    correctAnswer: 3
+  },
+  {
+    id: 27,
+    question: "Ý nghĩa của việc cân đối thu - chi là gì?",
+    options: [
+      "A. Giúp tiêu hết tiền một cách hợp lí.",
+      "B. Giúp đảm bảo tài chính ổn định và không rơi vào thiếu hụt.",
+      "C. Giúp có thể vay tiền dễ dàng hơn.",
+      "D. Không cần quan tâm nếu có nhiều tiền."
+    ],
+    correctAnswer: 1
+  },
+  {
+    id: 28,
+    question: "Câu ca dao sau đây phản ánh về tệ nạn xã hội nào?\n\"Trời sinh ra ông tướng tài,\nTớ tôm, xóc đĩa đánh bài cả đêm.\nCanh trước tưởng hãy còn tiền,\nCanh sau cởi áo, ngồi bên lọ hồ\"",
+    options: [
+      "A. Mê tín dị đoan.",
+      "B. Rượu chè.",
+      "C. Cờ bạc.",
+      "D. Mại dâm."
+    ],
+    correctAnswer: 2
+  }
+];
+
+export default function App() {
+  const [gameState, setGameState] = useState('start'); // start, playing, result, review
+  const [userAnswers, setUserAnswers] = useState(new Array(QUESTION_BANK.length).fill(null));
+  const [showConfirmModal, setShowConfirmModal] = useState(false);
+
+  // Đếm số câu đã làm
+  const answeredCount = userAnswers.filter(answer => answer !== null).length;
+
+  const handleStart = () => {
+    setGameState('playing');
+    setUserAnswers(new Array(QUESTION_BANK.length).fill(null));
+    setShowConfirmModal(false);
+    window.scrollTo(0, 0);
+  };
+
+  const handleOptionSelect = (questionIndex, optionIndex) => {
+    const newAnswers = [...userAnswers];
+    newAnswers[questionIndex] = optionIndex;
+    setUserAnswers(newAnswers);
+  };
+
+  const handleSubmitClick = () => {
+    if (answeredCount < QUESTION_BANK.length) {
+      setShowConfirmModal(true);
+    } else {
+      finishTest();
+    }
+  };
+
+  const finishTest = () => {
+    setShowConfirmModal(false);
+    setGameState('result');
+    window.scrollTo(0, 0);
+  };
+
+  const calculateScore = () => {
+    let score = 0;
+    userAnswers.forEach((answer, index) => {
+      if (answer === QUESTION_BANK[index].correctAnswer) {
+        score++;
+      }
+    });
+    return score;
+  };
+
+  // MÀN HÌNH BẮT ĐẦU
+  if (gameState === 'start') {
+    return (
+      <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-4">
+        <div className="bg-white max-w-lg w-full rounded-2xl shadow-xl overflow-hidden text-center p-8 border border-slate-100">
+          <div className="w-20 h-20 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-6">
+            <BookOpen size={40} />
+          </div>
+          <h1 className="text-3xl font-bold text-slate-800 mb-2">Đề Ôn Tập GDCD 7</h1>
+          <p className="text-slate-500 mb-8">Kiểm tra trắc nghiệm 28 câu hỏi (Làm trên một trang)</p>
+          
+          <div className="bg-slate-50 rounded-xl p-4 mb-8 text-left space-y-3">
+            <div className="flex items-center text-slate-600">
+              <FileText size={20} className="text-blue-500 mr-3" />
+              <span>Hình thức: Tự luận cuộn trang (Cuộn để làm)</span>
+            </div>
+            <div className="flex items-center text-slate-600">
+              <CheckCircle size={20} className="text-green-500 mr-3" />
+              <span>Hoàn thành {QUESTION_BANK.length} câu rồi mới nộp bài</span>
+            </div>
+            <div className="flex items-center text-slate-600">
+              <AlertCircle size={20} className="text-amber-500 mr-3" />
+              <span>Nộp bài xong sẽ có kết quả và đáp án chi tiết</span>
+            </div>
+          </div>
+
+          <button 
+            onClick={handleStart}
+            className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-4 px-6 rounded-xl transition duration-200 flex items-center justify-center text-lg shadow-md hover:shadow-lg"
+          >
+            Bắt đầu làm bài
+            <ChevronRight className="ml-2" />
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // MÀN HÌNH LÀM BÀI (TẤT CẢ CÂU HỎI)
+  if (gameState === 'playing') {
+    return (
+      <div className="min-h-screen bg-slate-50 pb-24 relative">
+        <div className="max-w-3xl mx-auto p-4 sm:p-6 space-y-6">
+          <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6 mb-6 text-center">
+             <h2 className="text-2xl font-bold text-slate-800">Bài Kiểm Tra Trắc Nghiệm</h2>
+             <p className="text-slate-500 mt-2">Chọn đáp án đúng nhất cho mỗi câu hỏi dưới đây</p>
+          </div>
+
+          {QUESTION_BANK.map((q, qIndex) => (
+            <div key={q.id} className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden" id={`question-${qIndex}`}>
+              <div className="p-5 sm:p-7">
+                <div className="flex items-start mb-5">
+                  <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-blue-100 text-blue-700 font-bold mr-3 flex-shrink-0">
+                    {qIndex + 1}
+                  </span>
+                  <h3 className="text-lg font-bold text-slate-800 mt-1 whitespace-pre-line leading-relaxed">
+                    {q.question}
+                  </h3>
+                </div>
+                
+                <div className="space-y-3 pl-0 sm:pl-11">
+                  {q.options.map((option, optIndex) => {
+                    const isSelected = userAnswers[qIndex] === optIndex;
+                    return (
+                      <button
+                        key={optIndex}
+                        onClick={() => handleOptionSelect(qIndex, optIndex)}
+                        className={`w-full text-left p-4 rounded-xl border-2 transition-all duration-200 flex items-start ${
+                          isSelected 
+                            ? 'border-blue-600 bg-blue-50 shadow-sm' 
+                            : 'border-slate-200 hover:border-blue-300 hover:bg-slate-50'
+                        }`}
+                      >
+                        <div className={`w-5 h-5 rounded-full border-2 flex-shrink-0 mt-0.5 mr-3 flex items-center justify-center ${
+                          isSelected ? 'border-blue-600 bg-blue-600' : 'border-slate-300'
+                        }`}>
+                          {isSelected && <div className="w-2 h-2 rounded-full bg-white"></div>}
+                        </div>
+                        <span className={`text-base ${isSelected ? 'text-blue-900 font-medium' : 'text-slate-700'}`}>
+                          {option}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Thanh công cụ Sticky ở dưới cùng */}
+        <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] p-4 z-40">
+          <div className="max-w-3xl mx-auto flex items-center justify-between">
+            <div className="flex flex-col">
+              <span className="text-sm font-medium text-slate-500">Tiến độ làm bài</span>
+              <span className={`font-bold ${answeredCount === QUESTION_BANK.length ? 'text-green-600' : 'text-blue-600'}`}>
+                {answeredCount} / {QUESTION_BANK.length} câu
+              </span>
+            </div>
+            <button
+              onClick={handleSubmitClick}
+              className={`py-3 px-8 rounded-xl font-bold transition shadow-md flex items-center ${
+                answeredCount === QUESTION_BANK.length
+                  ? 'bg-green-600 hover:bg-green-700 text-white'
+                  : 'bg-blue-600 hover:bg-blue-700 text-white'
+              }`}
+            >
+              <Check className="w-5 h-5 mr-2" />
+              Nộp bài
+            </button>
+          </div>
+        </div>
+
+        {/* Modal xác nhận nộp bài khi chưa làm xong */}
+        {showConfirmModal && (
+          <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+            <div className="bg-white rounded-2xl max-w-md w-full p-6 sm:p-8 shadow-2xl">
+              <div className="w-16 h-16 bg-amber-100 text-amber-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                <AlertCircle size={32} />
+              </div>
+              <h3 className="text-xl font-bold text-center text-slate-800 mb-2">Chưa hoàn thành!</h3>
+              <p className="text-center text-slate-600 mb-8">
+                Bạn mới chỉ làm <strong>{answeredCount}/{QUESTION_BANK.length}</strong> câu. Bạn có chắc chắn muốn nộp bài ngay bây giờ không? Những câu chưa làm sẽ bị tính là sai.
+              </p>
+              <div className="flex gap-4">
+                <button 
+                  onClick={() => setShowConfirmModal(false)}
+                  className="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-3 px-4 rounded-xl transition"
+                >
+                  Tiếp tục làm
+                </button>
+                <button 
+                  onClick={finishTest}
+                  className="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-4 rounded-xl transition"
+                >
+                  Vẫn nộp bài
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  // MÀN HÌNH KẾT QUẢ VÀ 2 TÙY CHỌN
+  if (gameState === 'result') {
+    const score = calculateScore();
+    const percentage = Math.round((score / QUESTION_BANK.length) * 100);
+    
+    let message = "";
+    if (percentage >= 90) message = "Tuyệt vời! Bạn nắm kiến thức rất chắc chắn.";
+    else if (percentage >= 70) message = "Khá tốt! Bạn đã hiểu được đa số bài học.";
+    else if (percentage >= 50) message = "Đạt. Hãy cố gắng ôn tập thêm nhé.";
+    else message = "Điểm chưa cao. Bạn cần xem lại đề cương và đáp án!";
+
+    return (
+      <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-4">
+        <div className="bg-white max-w-lg w-full rounded-2xl shadow-xl overflow-hidden text-center p-8 sm:p-10 border border-slate-100">
+          
+          <div className="relative w-36 h-36 mx-auto mb-6">
+            <svg viewBox="0 0 36 36" className="w-36 h-36 text-blue-600">
+              <path
+                className="text-slate-100"
+                d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="3.5"
+              />
+              <path
+                d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="3.5"
+                strokeDasharray={`${percentage}, 100`}
+                className="transition-all duration-1000 ease-out"
+              />
+            </svg>
+            <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 flex flex-col items-center">
+              <span className="text-3xl font-black text-slate-800">{score}/{QUESTION_BANK.length}</span>
+            </div>
+          </div>
+
+          <h2 className="text-3xl font-bold text-slate-800 mb-2">Đã nộp bài!</h2>
+          <p className="text-lg text-slate-600 mb-8">{message}</p>
+
+          <div className="flex flex-col gap-4">
+            <button 
+              onClick={() => {
+                setGameState('review');
+                window.scrollTo(0, 0);
+              }}
+              className="w-full bg-blue-100 hover:bg-blue-200 text-blue-800 font-bold py-4 px-6 rounded-xl transition duration-200 flex items-center justify-center text-lg"
+            >
+              <BookOpen className="mr-2 w-6 h-6" />
+              Xem lại đáp án
+            </button>
+            <button 
+              onClick={handleStart}
+              className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 px-6 rounded-xl transition duration-200 flex items-center justify-center text-lg shadow-md"
+            >
+              <RotateCcw className="mr-2 w-6 h-6" />
+              Làm lại bài này
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // MÀN HÌNH XEM LẠI ĐÁP ÁN (REVIEW)
+  if (gameState === 'review') {
+    const score = calculateScore();
+
+    return (
+      <div className="min-h-screen bg-slate-50 pb-24 relative">
+        {/* Header Review */}
+        <div className="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+          <div className="max-w-3xl mx-auto px-4 sm:px-6 py-4 flex justify-between items-center">
+            <div>
+              <h2 className="text-xl sm:text-2xl font-bold text-slate-800">Đáp án chi tiết</h2>
+              <p className="text-sm text-slate-500 font-medium">Bạn đúng {score} / {QUESTION_BANK.length} câu</p>
+            </div>
+            <button 
+              onClick={() => setGameState('result')}
+              className="text-slate-600 bg-slate-100 hover:bg-slate-200 font-semibold py-2 px-4 rounded-lg text-sm sm:text-base transition"
+            >
+              Quay lại
+            </button>
+          </div>
+        </div>
+
+        <div className="max-w-3xl mx-auto p-4 sm:p-6 space-y-6 mt-4">
+          {QUESTION_BANK.map((q, qIndex) => {
+            const userAnswer = userAnswers[qIndex];
+            const isCorrect = userAnswer === q.correctAnswer;
+
+            return (
+              <div key={q.id} className="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-7">
+                <div className="flex items-start mb-5">
+                  <span className={`inline-flex items-center justify-center w-8 h-8 rounded-full text-white font-bold mr-3 flex-shrink-0 ${isCorrect ? 'bg-green-500' : 'bg-red-500'}`}>
+                    {qIndex + 1}
+                  </span>
+                  <h3 className="text-lg font-bold text-slate-800 mt-1 whitespace-pre-line leading-relaxed">
+                    {q.question}
+                  </h3>
+                </div>
+
+                <div className="space-y-3 pl-0 sm:pl-11">
+                  {q.options.map((opt, optIndex) => {
+                    const isThisCorrectOpt = optIndex === q.correctAnswer;
+                    const isThisUserOpt = optIndex === userAnswer;
+                    
+                    let styleClasses = "border-slate-200 bg-slate-50 text-slate-600"; // default
+                    let Icon = null;
+
+                    // Nếu đây là đáp án đúng -> Bôi xanh
+                    if (isThisCorrectOpt) {
+                      styleClasses = "border-green-500 bg-green-50 text-green-900 font-semibold shadow-sm";
+                      Icon = <CheckCircle className="w-5 h-5 text-green-600 mr-3 flex-shrink-0" />;
+                    } 
+                    // Nếu đây là đáp án user chọn NHƯNG SAI -> Bôi đỏ
+                    else if (isThisUserOpt && !isCorrect) {
+                      styleClasses = "border-red-500 bg-red-50 text-red-900 shadow-sm";
+                      Icon = <XCircle className="w-5 h-5 text-red-500 mr-3 flex-shrink-0" />;
+                    }
+
+                    return (
+                      <div key={optIndex} className={`p-4 rounded-xl border-2 flex items-start ${styleClasses}`}>
+                        {Icon || <div className="w-5 h-5 mr-3 flex-shrink-0"></div>}
+                        <span className="text-base">{opt}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+                
+                {/* Thông báo nếu quên chưa làm câu này */}
+                {!isCorrect && userAnswer === null && (
+                  <div className="mt-4 sm:ml-11 text-amber-700 text-sm font-semibold flex items-center bg-amber-50 p-3 rounded-xl border border-amber-200">
+                    <AlertCircle className="w-5 h-5 mr-2" />
+                    Bạn đã không chọn đáp án cho câu hỏi này.
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Nút làm lại ở cuối trang Review */}
+        <div className="max-w-3xl mx-auto px-4 mt-8 mb-10 text-center">
+             <button 
+              onClick={handleStart}
+              className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 px-10 rounded-xl transition duration-200 inline-flex items-center shadow-lg"
+            >
+              <RotateCcw className="mr-2 w-6 h-6" />
+              Bắt đầu làm lại từ đầu
+            </button>
+        </div>
+      </div>
+    );
+  }
+
+  return null;
+}
